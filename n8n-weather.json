@@ -1,0 +1,128 @@
+{
+  "name": "n8n-weather",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "=https://wttr.in/{{ $json.body.city }}?format=j1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        416,
+        16
+      ],
+      "id": "bf88225a-8c6d-4183-ae6f-2773c4fbc4a1",
+      "name": "Get weather"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1b37c3a7-630a-48af-b964-bdaa21dd7077",
+              "name": "result",
+              "value": "=Hello {{ $('Wait for weather report request').item.json.body.name }}, the weather in {{ $('Wait for weather report request').item.json.body.city }} is {{ $json.current_condition[0].weatherDesc[0].value }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        -128
+      ],
+      "id": "ed678ebf-1d39-4d65-ab46-9118cdef8c5e",
+      "name": "Set weather greeting string"
+    },
+    {
+      "parameters": {
+        "jsCode": "const name = $('Wait for weather report request').first().json.body.name;\nconst city = $('Wait for weather report request').first().json.body.city;\nconst weather = $input.first().json.current_condition[0].weatherDesc[0].value;\n\nreturn {\"result\":`Hello ${name}, the weather in ${city} is currently ${weather}.`};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        16
+      ],
+      "id": "02254515-b38c-4794-b417-078b12b2b656",
+      "name": "Format weather greeting string"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "weather-report",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        16
+      ],
+      "id": "be2beac8-c713-49c1-9b11-6f0852c6d12e",
+      "name": "Wait for weather report request",
+      "webhookId": "47eb95ce-79e0-4a78-be65-4c6eb327a7ef"
+    }
+  ],
+  "pinData": {
+    "Format weather greeting string": [
+      {
+        "json": {
+          "result": "Hello Adonis, the weather in Manila is currently Partly cloudy."
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Get weather": {
+      "main": [
+        [
+          {
+            "node": "Format weather greeting string",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Set weather greeting string",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format weather greeting string": {
+      "main": [
+        []
+      ]
+    },
+    "Wait for weather report request": {
+      "main": [
+        [
+          {
+            "node": "Get weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "2805273e-1955-461b-80bc-d0b1572c70ed",
+  "meta": {
+    "instanceId": "dde1a2dbe7054ebaf1be137d6997aaeafcf517b169644f017d425b95d2208305"
+  },
+  "id": "4ecRE9p4qFde-KQLLGdn6",
+  "tags": []
+}
